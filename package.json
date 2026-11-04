@@ -1,0 +1,36 @@
+{
+  "name": "effect-monorepo",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.12.2",
+  "engines": {
+    "node": ">=24.11"
+  },
+  "scripts": {
+    "prepare": "effect-language-service patch",
+    "dev": "pnpm --parallel --filter \"./apps/*\" dev",
+    "build": "pnpm --filter \"./apps/*\" build",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "typecheck": "pnpm -r typecheck",
+    "effect:update": "git subtree pull --prefix=repos/effect https://github.com/Effect-TS/effect.git main --squash"
+  },
+  "devDependencies": {
+    "@effect/language-service": "catalog:",
+    "@effect/vitest": "catalog:",
+    "@eslint/js": "catalog:",
+    "@types/node": "catalog:",
+    "effect": "catalog:",
+    "eslint": "catalog:",
+    "eslint-plugin-vue": "catalog:",
+    "globals": "catalog:",
+    "jiti": "catalog:",
+    "typescript": "catalog:",
+    "typescript-eslint": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:",
+    "vue-eslint-parser": "catalog:"
+  }
+}
