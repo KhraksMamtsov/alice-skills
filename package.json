@@ -14,6 +14,8 @@
     "test:watch": "vitest",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
+    "format": "dprint fmt",
+    "format:check": "dprint check",
     "typecheck": "pnpm -r typecheck",
     "effect:update": "git subtree pull --prefix=repos/effect https://github.com/Effect-TS/effect.git main --squash"
   },
@@ -22,6 +24,7 @@
     "@effect/vitest": "catalog:",
     "@eslint/js": "catalog:",
     "@types/node": "catalog:",
+    "dprint": "catalog:",
     "effect": "catalog:",
     "eslint": "catalog:",
     "eslint-plugin-vue": "catalog:",

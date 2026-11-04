@@ -4,6 +4,16 @@
   "js/ts.tsdk.path": "node_modules/typescript/lib",
   "js/ts.tsdk.promptToUseWorkspaceVersion": true,
 
+  "dprint.path": "node_modules/.bin/dprint",
+  "editor.formatOnSave": true,
+  "editor.formatOnSaveMode": "file",
+  "editor.defaultFormatter": "dprint.dprint",
+  "[typescript]": { "editor.defaultFormatter": "dprint.dprint" },
+  "[vue]": { "editor.defaultFormatter": "dprint.dprint" },
+  "[json]": { "editor.defaultFormatter": "dprint.dprint" },
+  "[jsonc]": { "editor.defaultFormatter": "dprint.dprint" },
+  "[markdown]": { "editor.defaultFormatter": "dprint.dprint" },
+
   "typescript.preferences.autoImportFileExcludePatterns": ["repos/**"],
   "javascript.preferences.autoImportFileExcludePatterns": ["repos/**"],
 

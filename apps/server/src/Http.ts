@@ -2,6 +2,7 @@ import { Api } from "@app/api-spec"
 import { Config, Effect, Layer } from "effect"
 import { HttpRouter } from "effect/http"
 import { HttpApiBuilder, HttpApiScalar } from "effect/http-api"
+import { DrizzleService } from "./Database.ts"
 import { TodoRepository } from "./TodoRepository.ts"
 
 const SystemHandlers = HttpApiBuilder.group(
@@ -28,7 +29,11 @@ export const TodosHandlersNoDeps = HttpApiBuilder.group(
 )
 
 const ApiRoutes = HttpApiBuilder.layer(Api, { openapiPath: "/openapi.json" }).pipe(
-  Layer.provide([SystemHandlers, TodosHandlersNoDeps.pipe(Layer.provide(TodoRepository.layerMemory))])
+  Layer.provide([
+    SystemHandlers,
+    TodosHandlersNoDeps.pipe(
+      Layer.provide(TodoRepository.layerDrizzle), Layer.provide(DrizzleService.layer))
+  ])
 )
 
 const DocsRoute = HttpApiScalar.layer(Api, { path: "/docs" })
