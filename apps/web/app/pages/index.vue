@@ -10,7 +10,7 @@ const addTodo = async () => {
   await api((client) => client.todos.create({ payload: { title: title.value.trim() } }))
   title.value = ""
   await refresh()
-}
+} 
 </script>
 
 <template>

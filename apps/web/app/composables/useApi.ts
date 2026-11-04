@@ -1,17 +1,22 @@
 import { Api } from "@app/api-spec"
-import { Effect } from "effect"
+import { Context, Effect, Layer, ManagedRuntime } from "effect"
 import { FetchHttpClient } from "effect/http"
 import * as HttpApiClient from "effect/http-api/HttpApiClient"
 
-export const useApi = () => {
-  const { apiBaseUrl } = useRuntimeConfig().public
-  const makeClient = HttpApiClient.make(Api, { baseUrl: apiBaseUrl })
-  type Client = Effect.Success<typeof makeClient>
-
-  return <A, E>(request: (client: Client) => Effect.Effect<A, E>): Promise<A> =>
-    makeClient.pipe(
-      Effect.flatMap(request),
-      Effect.provide(FetchHttpClient.layer),
-      Effect.runPromise
+class ApiClient extends Context.Service<ApiClient, HttpApiClient.ForApi<typeof Api>>()("app/ApiClient") {
+  static readonly layer = (baseUrl: string) =>
+    Layer.effect(ApiClient, HttpApiClient.make(Api, { baseUrl })).pipe(
+      Layer.provide(FetchHttpClient.layer)
     )
+}
+
+// Shared by all SSR requests: never put per-user state (auth, cookies) in its layers.
+let runtime: ManagedRuntime.ManagedRuntime<ApiClient, never> | undefined
+
+export const useApi = () => {
+  // Created lazily because useRuntimeConfig needs the Nuxt context.
+  const current = runtime ??= ManagedRuntime.make(ApiClient.layer(useRuntimeConfig().public.apiBaseUrl))
+
+  return <A, E>(request: (client: ApiClient["Service"]) => Effect.Effect<A, E>): Promise<A> =>
+    current.runPromise(ApiClient.use(request))
 }
