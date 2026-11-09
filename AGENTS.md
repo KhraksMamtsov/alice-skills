@@ -14,6 +14,8 @@ pnpm monorepo on TypeScript and Effect v4.
 - `pnpm lint` - run ESLint
 - `pnpm typecheck` - run tsc / vue-tsc with Effect diagnostics
 - `pnpm build` - build the apps with Vite
+- `pnpm db:generate` - generate a Drizzle migration in `apps/server/drizzle` from the table schemas; the server applies pending migrations on startup
+- `pnpm db:studio` - open Drizzle Studio on the server database
 - `pnpm effect:update` - pull the latest Effect sources into `repos/effect`
 
 ## Conventions

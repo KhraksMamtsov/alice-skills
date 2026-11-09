@@ -1,0 +1,11 @@
+import { Option } from "effect"
+
+// Todos belong to the session user, whose token only the BFF can read.
+export default defineEventHandler((event) => {
+  const token = getSessionToken(event)
+  if (Option.isNone(token)) {
+    return []
+  }
+
+  return backend((client) => client.todos.list(), token.value)
+})

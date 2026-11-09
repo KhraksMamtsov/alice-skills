@@ -7,13 +7,15 @@ describe("Todo", () => {
 
   it.effect("decodes a valid todo", () =>
     Effect.gen(function*() {
-      const todo = yield* decode({ id: 1, title: "Write tests" })
+      const todo = yield* decode({ id: 1, title: "Write tests", userId: 1 })
       assert.strictEqual(todo.title, "Write tests")
     }))
 
   it.effect("rejects an empty title", () =>
     Effect.gen(function*() {
-      const error = yield* decode({ id: 1, title: "" }).pipe(Effect.flip)
+      const error = yield* decode({ id: 1, title: "", userId: 1 }).pipe(
+        Effect.flip
+      )
       assert.strictEqual(error._tag, "SchemaError")
     }))
 })

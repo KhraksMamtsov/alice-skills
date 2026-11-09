@@ -17,6 +17,8 @@
     "format": "dprint fmt",
     "format:check": "dprint check",
     "typecheck": "pnpm -r typecheck",
+    "db:generate": "pnpm --filter @app/server db:generate",
+    "db:studio": "pnpm --filter @app/server db:studio",
     "effect:update": "git subtree pull --prefix=repos/effect https://github.com/Effect-TS/effect.git main --squash"
   },
   "devDependencies": {

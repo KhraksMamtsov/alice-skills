@@ -1,10 +1,13 @@
 <script setup lang="ts">
-withDefaults(defineProps<{
-  disabled?: boolean
-  type?: "button" | "submit"
-}>(), {
-  type: "button"
-})
+withDefaults(
+  defineProps<{
+    disabled?: boolean
+    type?: "button" | "submit"
+  }>(),
+  {
+    type: "button"
+  }
+)
 </script>
 
 <template>

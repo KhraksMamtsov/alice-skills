@@ -5,7 +5,13 @@ import tseslint from "typescript-eslint"
 
 export default tseslint.config(
   {
-    ignores: ["repos/**", "**/dist/**", "**/.nuxt/**", "**/.output/**", "**/coverage/**"]
+    ignores: [
+      "repos/**",
+      "**/dist/**",
+      "**/.nuxt/**",
+      "**/.output/**",
+      "**/coverage/**"
+    ]
   },
   js.configs.recommended,
   tseslint.configs.recommended,

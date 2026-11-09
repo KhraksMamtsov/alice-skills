@@ -3,16 +3,16 @@ packages:
   - packages/*
 
 catalog:
-  "@effect/language-service": ^0.87.5
-  "@effect/platform-node": ^4.1.2
-  "@effect/sql-sqlite-node": ^4.1.2
-  "@effect/vitest": ^4.1.2
-  "@eslint/js": ^10.0.1
-  "@types/node": ^24.0.0
-  "@vitejs/plugin-vue": ^6.0.10
-  "@vue/test-utils": ^2.5.1
+  '@effect/language-service': ^0.87.5
+  '@effect/platform-node': ^4.1.2
+  '@effect/sql-sqlite-node': ^4.1.2
+  '@effect/vitest': ^4.1.2
+  '@eslint/js': ^10.0.1
+  '@types/node': ^24.0.0
+  '@vitejs/plugin-vue': ^6.0.10
+  '@vue/test-utils': ^2.5.1
   dprint: ^0.64.3
-  # Pinned: the Effect integration only ships in the 1.0 release candidates.
+  drizzle-kit: 1.0.0-rc.5
   drizzle-orm: 1.0.0-rc.5
   effect: ^4.1.2
   eslint: ^10.14.0
@@ -21,8 +21,6 @@ catalog:
   happy-dom: ^21.0.4
   jiti: ^2.7.0
   nuxt: ^4.6.4
-  # TS 7 has no language service plugin API; @effect/language-service and
-  # typescript-eslint both require TS < 7.
   typescript: ~6.0.3
   typescript-eslint: ^8.72.1
   vite: ^8.3.5
@@ -31,15 +29,13 @@ catalog:
   vue-eslint-parser: ^10.4.1
   vue-tsc: ^3.3.14
 
-overrides:
-  # Peer-resolved @types/node must stay single, otherwise pnpm creates two vitest
-  # instances and @effect/vitest registers tests in the wrong one.
-  "@types/node": "catalog:"
+ignoredBuiltDependencies:
+  - dprint
 
 onlyBuiltDependencies:
-  - "@parcel/watcher"
+  - '@parcel/watcher'
   - esbuild
   - rolldown
 
-ignoredBuiltDependencies:
-  - dprint
+overrides:
+  '@types/node': 'catalog:'

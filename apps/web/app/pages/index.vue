@@ -1,20 +1,34 @@
 <script setup lang="ts">
 import { UiButton, UiCard } from "@app/ui"
 
-const api = useApi()
 const title = ref("")
 
-const { data: todos, error, refresh } = await useAsyncData("todos", () => api((client) => client.todos.list()))
+const { data: todos, error, refresh } = await useFetch("/api/todos", {
+  key: "todos"
+})
 
-const addTodo = async () => {
-  await api((client) => client.todos.create({ payload: { title: title.value.trim() } }))
+const resetForm = () => {
   title.value = ""
+}
+// Through the BFF, which attaches the session token from its HttpOnly cookie.
+const addTodo = async () => {
+  await $fetch("/api/todos", {
+    method: "POST",
+    body: { title: title.value.trim() }
+  })
+  resetForm()
   await refresh()
-} 
+}
+
+const deleteTodo = async (id: number) => {
+  await $fetch(`/api/todos/${id}`, { method: "DELETE" })
+  await refresh()
+}
 </script>
 
 <template>
   <main class="page">
+    <GitHubLogin />
     <UiCard title="Todos">
       <p v-if="error">
         API is unavailable: start apps/server.
@@ -23,8 +37,15 @@ const addTodo = async () => {
         <li
           v-for="todo in todos"
           :key="todo.id"
+          class="todo"
         >
-          {{ todo.title }}
+          <span class="todo__title">{{ todo.title }}</span>
+          <UiButton
+            :aria-label="`Delete ${todo.title}`"
+            @click="deleteTodo(todo.id)"
+          >
+            Delete
+          </UiButton>
         </li>
       </ul>
       <form
@@ -52,6 +73,17 @@ const addTodo = async () => {
   margin: 4rem auto;
   padding: 0 1rem;
   font-family: system-ui, sans-serif;
+}
+
+.todo {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.todo__title {
+  flex: 1;
 }
 
 .form {
