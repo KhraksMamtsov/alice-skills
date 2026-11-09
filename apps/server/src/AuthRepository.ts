@@ -3,7 +3,7 @@ import {
   type SessionId,
   SessionToken,
   type User,
-  type UserId
+   UserId
 } from "@app/api-spec"
 import { and, eq, gt } from "drizzle-orm"
 import {
@@ -27,7 +27,7 @@ const sessionTtl = Duration.days(30)
 
 export class AuthRepository extends Context.Service<AuthRepository, {
   readonly upsertGitHubUser: (profile: GitHubProfile) => Effect.Effect<User>
-  readonly createSession: (userId: UserId) => Effect.Effect<Session>
+  readonly createSession: (userId: UserId['Type']) => Effect.Effect<Session>
   readonly findSession: (
     token: SessionToken
   ) => Effect.Effect<
@@ -58,7 +58,7 @@ export class AuthRepository extends Context.Service<AuthRepository, {
       )
 
       const createSession = Effect.fn("AuthRepository.createSession")(
-        function*(userId: UserId) {
+        function*(userId: UserId['Type']) {
           const token = yield* randomSecret(SessionToken)
           const now = yield* Clock.currentTimeMillis
           const [row] = yield* drizzle.select().from(users).where(

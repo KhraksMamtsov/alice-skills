@@ -1,4 +1,4 @@
-import { type Todo, TodoId, TodoNotFound, type UserId } from "@app/api-spec"
+import { type Todo, TodoId, TodoNotFound, UserId } from "@app/api-spec"
 import { and, eq } from "drizzle-orm"
 import {
   Array as Arr,
@@ -17,17 +17,17 @@ const decodeTodos = Schema.decodeEffect(Schema.Array(TodoFromRow))
 
 export class TodoRepository extends Context.Service<TodoRepository, {
   readonly list: (
-    args: { readonly userId: UserId }
-  ) => Effect.Effect<ReadonlyArray<Todo>>
+    args: {}
+  ) => Effect.Effect<ReadonlyArray<Todo>, never, UserId>
   readonly getById: (
-    args: { readonly id: TodoId; readonly userId: UserId }
-  ) => Effect.Effect<Todo, TodoNotFound>
+    args: { readonly id: TodoId }
+  ) => Effect.Effect<Todo, TodoNotFound, UserId>
   readonly create: (
-    args: { readonly title: string; readonly userId: UserId }
-  ) => Effect.Effect<Todo>
+    args: { readonly title: string }
+  ) => Effect.Effect<Todo, never, UserId>
   readonly delete: (
-    args: { readonly id: TodoId; readonly userId: UserId }
-  ) => Effect.Effect<void, TodoNotFound>
+    args: { readonly id: TodoId }
+  ) => Effect.Effect<void, TodoNotFound, UserId>
 }>()("app/TodoRepository") {
   static readonly layerMemory = Layer.effect(
     TodoRepository,
@@ -35,43 +35,45 @@ export class TodoRepository extends Context.Service<TodoRepository, {
       const todos = yield* Ref.make<ReadonlyArray<Todo>>([])
 
       return TodoRepository.of({
-        list: ({ userId }) =>
-          Ref.get(todos).pipe(
-            Effect.map((items) =>
-              items.filter((todo) => todo.userId === userId)
-            )
-          ),
-        getById: ({ id, userId }) =>
-          Ref.get(todos).pipe(
-            Effect.map((items) =>
-              items.find((todo) => todo.id === id && todo.userId === userId)
-            ),
-            Effect.flatMap((todo) =>
-              todo
-                ? Effect.succeed(todo)
-                : Effect.fail(new TodoNotFound({ id }))
-            )
-          ),
-        create: ({ title, userId }) =>
-          Ref.modify(todos, (items) => {
+        list: Effect.fn("TodoRepository.list")(function*() {
+          const items = yield* Ref.get(todos)
+          const userId = yield* UserId
+          return items.filter((todo) => todo.userId === userId)
+        }),
+        getById: Effect.fn("TodoRepository.getById")(function*({ id }) {
+          const items = yield* Ref.get(todos)
+          const userId = yield* UserId
+          const todo = items.find((todo) =>
+            todo.id === id && todo.userId === userId
+          )
+          if (!todo) {
+            return yield* new TodoNotFound({ id })
+          }
+          return todo
+        }),
+        create: Effect.fn("TodoRepository.create")(function*({ title }) {
+          const userId = yield* UserId
+          return yield* Ref.modify(todos, (items) => {
             const todo: Todo = {
               id: TodoId.make(items.length + 1),
               title,
               userId
             }
             return [todo, [...items, todo]]
-          }),
-        delete: ({ id, userId }) =>
-          Ref.modify(todos, (items) => {
+          })
+        }),
+        delete: Effect.fn("TodoRepository.delete")(function*({ id }) {
+          const userId = yield* UserId
+          const deleted = yield* Ref.modify(todos, (items) => {
             const rest = items.filter((todo) =>
               !(todo.id === id && todo.userId === userId)
             )
             return [rest.length < items.length, rest]
-          }).pipe(
-            Effect.flatMap((deleted) =>
-              deleted ? Effect.void : Effect.fail(new TodoNotFound({ id }))
-            )
-          )
+          })
+          if (!deleted) {
+            return yield* new TodoNotFound({ id })
+          }
+        })
       })
     })
   )
@@ -82,7 +84,8 @@ export class TodoRepository extends Context.Service<TodoRepository, {
       const drizzle = yield* DrizzleService
 
       const list = Effect.fn("TodoRepository.list")(
-        function*({ userId }: { readonly userId: UserId }) {
+        function*() {
+          const userId = yield* UserId
           const rows = yield* drizzle.select().from(todos).where(
             eq(todos.userId, userId)
           )
@@ -93,9 +96,8 @@ export class TodoRepository extends Context.Service<TodoRepository, {
 
       // Another user's todo is reported as not found, so ids do not leak.
       const getById = Effect.fn("TodoRepository.getById")(
-        function*(
-          { id, userId }: { readonly id: TodoId; readonly userId: UserId }
-        ) {
+        function*({ id }: { readonly id: TodoId }) {
+          const userId = yield* UserId
           const rows = yield* drizzle.select().from(todos).where(
             and(eq(todos.id, id), eq(todos.userId, userId))
           )
@@ -108,9 +110,8 @@ export class TodoRepository extends Context.Service<TodoRepository, {
       )
 
       const create = Effect.fn("TodoRepository.create")(
-        function*(
-          { title, userId }: { readonly title: string; readonly userId: UserId }
-        ) {
+        function*({ title }: { readonly title: string }) {
+          const userId = yield* UserId
           const row = yield* drizzle.insert(todos).values({ title, userId })
             .returning().get()
           return yield* decodeTodo(row)
@@ -120,9 +121,8 @@ export class TodoRepository extends Context.Service<TodoRepository, {
 
       // Like `getById`, deleting another user's todo reports it as not found.
       const delete_ = Effect.fn("TodoRepository.delete")(
-        function*(
-          { id, userId }: { readonly id: TodoId; readonly userId: UserId }
-        ) {
+        function*({ id }: { readonly id: TodoId }) {
+          const userId = yield* UserId
           const rows = yield* drizzle.delete(todos).where(
             and(eq(todos.id, id), eq(todos.userId, userId))
           ).returning({ id: todos.id })

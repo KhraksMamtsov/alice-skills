@@ -6,6 +6,7 @@ pnpm monorepo on TypeScript and Effect v4.
 - `apps/web` - Nuxt client
 - `packages/api-spec` - `HttpApi` definition shared by server and client
 - `packages/ui` - shared Vue components
+- `packages/effect` - additions to Effect, such as ports of unmerged upstream PRs; each module mirrors the `effect` module it extends (`Context.ts` adds to `effect/Context`)
 
 ## Commands
 

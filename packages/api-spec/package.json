@@ -10,6 +10,7 @@
     "typecheck": "tsc"
   },
   "dependencies": {
+    "@app/effect": "workspace:*",
     "effect": "catalog:"
   },
   "devDependencies": {

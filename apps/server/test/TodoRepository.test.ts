@@ -12,6 +12,9 @@ const TestLayer = TodoRepository.layerDrizzle.pipe(
   Layer.provide(SqliteClient.layer({ filename: ":memory:" }))
 )
 
+const asUser = (userId: UserId["Type"]) =>
+  Effect.provideService(UserId, userId)
+
 const insertUser = Effect.fn(function*(githubId: number, login: string) {
   const drizzle = yield* DrizzleService
   const user = yield* drizzle.insert(users)
@@ -27,13 +30,14 @@ layer(TestLayer)("TodoRepository.layerDrizzle", (it) => {
       const todos = yield* TodoRepository
       const userId = yield* insertUser(1, "octocat")
 
-      const created = yield* todos.create({ title: "Write tests", userId })
+      const created = yield* todos.create({ title: "Write tests" })
+        .pipe(asUser(userId))
 
       assert.deepStrictEqual(
-        yield* todos.getById({ id: created.id, userId }),
+        yield* todos.getById({ id: created.id }).pipe(asUser(userId)),
         created
       )
-      assert.deepInclude(yield* todos.list({ userId }), created)
+      assert.deepInclude(yield* todos.list({}).pipe(asUser(userId)), created)
     }))
 
   it.effect("hides todos of other users", () =>
@@ -42,11 +46,12 @@ layer(TestLayer)("TodoRepository.layerDrizzle", (it) => {
       const owner = yield* insertUser(2, "owner")
       const other = yield* insertUser(3, "other")
 
-      const created = yield* todos.create({ title: "Private", userId: owner })
+      const created = yield* todos.create({ title: "Private" })
+        .pipe(asUser(owner))
 
-      assert.deepStrictEqual(yield* todos.list({ userId: other }), [])
-      const error = yield* todos.getById({ id: created.id, userId: other })
-        .pipe(Effect.flip)
+      assert.deepStrictEqual(yield* todos.list({}).pipe(asUser(other)), [])
+      const error = yield* todos.getById({ id: created.id })
+        .pipe(asUser(other), Effect.flip)
       assert.strictEqual(error._tag, "TodoNotFound")
     }))
 
@@ -55,14 +60,15 @@ layer(TestLayer)("TodoRepository.layerDrizzle", (it) => {
       const todos = yield* TodoRepository
       const owner = yield* insertUser(5, "deleter")
       const other = yield* insertUser(6, "intruder")
-      const created = yield* todos.create({ title: "Delete me", userId: owner })
+      const created = yield* todos.create({ title: "Delete me" })
+        .pipe(asUser(owner))
 
-      const denied = yield* todos.delete({ id: created.id, userId: other })
-        .pipe(Effect.flip)
+      const denied = yield* todos.delete({ id: created.id })
+        .pipe(asUser(other), Effect.flip)
       assert.strictEqual(denied._tag, "TodoNotFound")
 
-      yield* todos.delete({ id: created.id, userId: owner })
-      assert.deepStrictEqual(yield* todos.list({ userId: owner }), [])
+      yield* todos.delete({ id: created.id }).pipe(asUser(owner))
+      assert.deepStrictEqual(yield* todos.list({}).pipe(asUser(owner)), [])
     }))
 
   it.effect("fails with TodoNotFound for an unknown id", () =>
@@ -70,8 +76,8 @@ layer(TestLayer)("TodoRepository.layerDrizzle", (it) => {
       const todos = yield* TodoRepository
       const userId = yield* insertUser(4, "nobody")
 
-      const error = yield* todos.getById({ id: TodoId.make(999), userId })
-        .pipe(Effect.flip)
+      const error = yield* todos.getById({ id: TodoId.make(999) })
+        .pipe(asUser(userId), Effect.flip)
 
       assert.strictEqual(error._tag, "TodoNotFound")
     }))

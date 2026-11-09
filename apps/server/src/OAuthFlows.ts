@@ -79,14 +79,14 @@ export class OAuthFlows extends Context.Service<OAuthFlows, {
     state: OAuthState
   ) => Effect.Effect<Option.Option<OAuthChallenge>>
   readonly issueTicket: (
-    userId: UserId,
+    userId: UserId['Type'],
     challenge: OAuthChallenge
   ) => Effect.Effect<OAuthTicket>
   // Succeeds only when SHA-256(verifier) matches the challenge of the flow.
   readonly redeemTicket: (
     ticket: OAuthTicket,
     verifier: OAuthVerifier
-  ) => Effect.Effect<Option.Option<UserId>>
+  ) => Effect.Effect<Option.Option<UserId['Type']>>
 }>()("app/OAuthFlows") {
   static readonly layer = Layer.effect(
     OAuthFlows,
@@ -97,7 +97,7 @@ export class OAuthFlows extends Context.Service<OAuthFlows, {
       )
       const tickets = yield* makeOneTimeStore<
         OAuthTicket,
-        { readonly userId: UserId; readonly challenge: OAuthChallenge }
+        { readonly userId: UserId['Type']; readonly challenge: OAuthChallenge }
       >(OAuthTicket, Duration.minutes(1))
 
       return OAuthFlows.of({

@@ -1,9 +1,13 @@
-import { Context, Schema } from "effect"
+import {  Context, Schema } from "effect"
+import {Context as ContextEffect} from "@app/effect"
 import * as HttpApiMiddleware from "effect/http-api/HttpApiMiddleware"
 import * as HttpApiSecurity from "effect/http-api/HttpApiSecurity"
 
-export const UserId = Schema.Int.pipe(Schema.brand("UserId"))
-export type UserId = typeof UserId.Type
+export class UserId extends ContextEffect.Mixin<UserId>("UserId")(
+  Schema.Int.pipe(Schema.brand("UserId"))
+) {
+  declare readonly Type: typeof UserId.Type
+}
 
 export class User extends Schema.Class<User>("User")({
   id: UserId,

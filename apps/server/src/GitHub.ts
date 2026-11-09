@@ -58,22 +58,21 @@ export class GitHub extends Context.Service<GitHub, {
         )
       )
 
-      const baseClient = yield* HttpClient.HttpClient
+      const baseClient = (yield* HttpClient.HttpClient).pipe(
+        HttpClient.mapRequest(HttpClientRequest.acceptJson),
+        HttpClient.filterStatusOk
+      )
 
       const oauthClient = baseClient.pipe(
         HttpClient.mapRequest(
           HttpClientRequest.prependUrl("https://github.com")
         ),
-        HttpClient.mapRequest(HttpClientRequest.acceptJson),
-        HttpClient.filterStatusOk
       )
 
       const apiClient = baseClient.pipe(
         HttpClient.mapRequest(
           HttpClientRequest.prependUrl("https://api.github.com")
         ),
-        HttpClient.mapRequest(HttpClientRequest.acceptJson),
-        HttpClient.filterStatusOk
       )
 
       const authorizeUrl = (state: OAuthState) => {

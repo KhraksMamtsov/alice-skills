@@ -5,7 +5,8 @@ import {
   InvalidTicket,
   type OAuthState,
   SessionToken,
-  Unauthorized
+  Unauthorized,
+  UserId
 } from "@app/api-spec"
 import { Config, Effect, Layer, Option, Redacted, Schema } from "effect"
 import { HttpRouter, HttpServerResponse } from "effect/http"
@@ -36,23 +37,16 @@ export const TodosHandlersNoDeps = HttpApiBuilder.group(
   Effect.fn(function*(handlers) {
     const todos = yield* TodoRepository
 
+    const withUserId = <A, E, R>(effect: Effect.Effect<A, E, R>) =>
+      CurrentSession.use((session) =>
+        effect.pipe(Effect.provideService(UserId, session.user.id))
+      )
+
     return handlers.handleAll({
-      list: () =>
-        CurrentSession.use((session) =>
-          todos.list({ userId: session.user.id })
-        ),
-      getById: ({ params }) =>
-        CurrentSession.use((session) =>
-          todos.getById({ id: params.id, userId: session.user.id })
-        ),
-      create: ({ payload }) =>
-        CurrentSession.use((session) =>
-          todos.create({ title: payload.title, userId: session.user.id })
-        ),
-      delete: ({ params }) =>
-        CurrentSession.use((session) =>
-          todos.delete({ id: params.id, userId: session.user.id })
-        )
+      list: () => withUserId(todos.list({})),
+      getById: ({ params }) => withUserId(todos.getById({ id: params.id })),
+      create: ({ payload }) => withUserId(todos.create({ title: payload.title })),
+      delete: ({ params }) => withUserId(todos.delete({ id: params.id }))
     })
   })
 )
