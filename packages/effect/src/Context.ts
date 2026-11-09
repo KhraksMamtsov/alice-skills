@@ -59,18 +59,12 @@ export const Mixin: {
       /** @internal */
       readonly fiberCached?: boolean | undefined
     } | undefined
-  ): <TBase extends S.Top>(
-    klass: TBase
-  ) => TBase & MixinBase<Self, TBase['Type']>,
-  <Self>(
-    id: string,
-    options?: {
-      /** @internal */
-      readonly fiberCached?: boolean | undefined
-    } | undefined
-  ): <TBase extends abstract new(...args: never) => object>(
-    klass: TBase
-  ) => TBase & MixinBase<Self>
+  ): {
+    <TBase extends S.Top>(klass: TBase): TBase & MixinBase<Self, TBase["Type"]>
+    <TBase extends abstract new(...args: never) => object>(
+      klass: TBase
+    ): TBase & MixinBase<Self>
+  }
 } =
   ((id: string, options?: { readonly fiberCached?: boolean }) =>
   (klass: abstract new() => object) => {

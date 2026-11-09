@@ -139,61 +139,77 @@ describe("Context.Mixin", () => {
   })
 })
 
-describe("Context.Schema", () => {
-  const ConfigSchema = Schema.Struct({ port: Schema.Number })
 
-  class Config extends ContextX.Schema<Config>()("ContextTest/Config", ConfigSchema) {}
+describe("Context.Mixin with a schema", () => {
+  const UserIdSchema = Schema.Int.pipe(Schema.brand("UserId"))
+
+  class UserId extends ContextX.Mixin<UserId>("ContextTest/UserId")(
+    UserIdSchema
+  ) {}
 
   it("stores and retrieves the schema type as the service", () => {
-    const context = Context.make(Config, { port: 3000 })
+    const context = Context.make(UserId, UserId.make(1))
 
-    assert.strictEqual(Context.get(context, Config).port, 3000)
+    assert.strictEqual(Context.get(context, UserId), 1)
   })
 
   it.effect("yields the service from the current context", () =>
     Effect.gen(function*() {
-      const config = yield* Config
-      assert.strictEqual(config.port, 3001)
-      assert.strictEqual(yield* Config.useSync((config) => config.port), 3001)
-    }).pipe(Effect.provideService(Config, { port: 3001 })))
+      assert.strictEqual(yield* UserId, 2)
+      assert.strictEqual(yield* UserId.useSync((id) => id * 2), 4)
+    }).pipe(Effect.provideService(UserId, UserId.make(2))))
 
-  it("exposes the key and the schema", () => {
-    assert.isTrue(Context.isKey(Config))
-    assert.strictEqual(Config.key, "ContextTest/Config")
-    assert.strictEqual(Config.schema, ConfigSchema)
-    assert.deepStrictEqual(
-      Schema.decodeUnknownSync(Config.schema)({ port: 1 }),
-      Config.of({ port: 1 })
+  it("keeps working as the wrapped schema", () => {
+    assert.strictEqual(Schema.decodeUnknownSync(UserId)(3), 3)
+    assert.throws(() => Schema.decodeUnknownSync(UserId)(1.5))
+    assert.throws(() => UserId.make(1.5))
+    assert.strictEqual(UserId.ast, UserIdSchema.ast)
+
+    class User extends Schema.Class<User>("ContextTest/User")({
+      id: UserId
+    }) {}
+    assert.strictEqual(new User({ id: UserId.make(4) }).id, 4)
+  })
+
+  it("makes the schema a service key", () => {
+    assert.isTrue(Context.isKey(UserId))
+    assert.isTrue(Effect.isEffect(UserId))
+    assert.strictEqual(UserId.key, "ContextTest/UserId")
+    assert.strictEqual(
+      Context.get(UserId.context(UserId.make(5)), UserId),
+      5
     )
   })
 
-  it("does not share the schema between keys", () => {
-    class Other extends ContextX.Schema<Other>()("ContextTest/Other", Schema.String) {}
-
-    assert.strictEqual(Other.schema, Schema.String)
-    assert.strictEqual(Config.schema, ConfigSchema)
+  it("does not modify the original schema", () => {
+    assert.isFalse(Context.isKey(UserIdSchema))
+    assert.isFalse(Effect.isEffect(UserIdSchema))
   })
 
   it("invalidates the fiber cache when fiberCached is set", () => {
-    class CachedConfig extends ContextX.Schema<CachedConfig>()(
-      "ContextTest/CachedConfig",
-      ConfigSchema,
+    class CachedUserId extends ContextX.Mixin<CachedUserId>(
+      "ContextTest/CachedUserId",
       { fiberCached: true }
-    ) {}
-    const source = Context.make(Config, { port: 1 })
+    )(UserIdSchema) {}
+    const source = Context.make(UserId, UserId.make(1))
 
     assert.isFalse(
-      hasSameCache(source, Context.add(source, CachedConfig, { port: 2 }))
+      hasSameCache(
+        source,
+        Context.add(source, CachedUserId, CachedUserId.make(2))
+      )
     )
   })
 
   // Type-level checks, verified by `pnpm typecheck`.
   it("uses the schema type as the service type", () => {
-    expectTypeOf(Context.get(Context.make(Config, { port: 1 }), Config))
-      .toEqualTypeOf<{ readonly port: number }>()
-    expectTypeOf(Config).toExtend<
-      Effect.Effect<{ readonly port: number }, never, Config>
-    >()
-    expectTypeOf(Config.schema).toEqualTypeOf<typeof ConfigSchema>()
+    type UserIdType = typeof UserIdSchema.Type
+
+    expectTypeOf(Context.get(Context.make(UserId, UserId.make(1)), UserId))
+      .toEqualTypeOf<UserIdType>()
+    expectTypeOf(UserId).toExtend<Effect.Effect<UserIdType, never, UserId>>()
+    expectTypeOf<typeof UserId.Type>().toEqualTypeOf<UserIdType>()
+    expectTypeOf(Schema.decodeUnknownSync(UserId)).returns
+      .toEqualTypeOf<UserIdType>()
   })
 })
