@@ -29,23 +29,23 @@ export class TodosApi extends HttpApiGroup.make("todos")
   .add(
     HttpApiEndpoint.get("list", "/", {
       success: Schema.Array(Todo)
-    }).middleware(Authorization),
+    }),
     HttpApiEndpoint.get("getById", "/:id", {
       params: { id: TodoId },
       success: Todo,
       error: TodoNotFound
-    }).middleware(Authorization),
+    }),
     HttpApiEndpoint.post("create", "/", {
       payload: Schema.Struct({ title: TodoTitle }),
       success: Todo
-    }).middleware(Authorization),
+    }),
     HttpApiEndpoint.delete("delete", "/:id", {
       params: { id: TodoId },
       success: HttpApiSchema.NoContent,
       error: TodoNotFound
-    }).middleware(Authorization)
+    })
   )
-  .prefix("/todos")
+  .prefix("/todos").middleware(Authorization)
 {}
 
 // GitHub OAuth, driven by the browser through the web app's BFF:
