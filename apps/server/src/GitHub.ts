@@ -52,11 +52,26 @@ export class GitHub extends Context.Service<GitHub, {
     Effect.gen(function*() {
       const clientId = yield* Config.String("GITHUB_CLIENT_ID")
       const clientSecret = yield* Config.Redacted("GITHUB_CLIENT_SECRET")
-      const redirectUri = yield* Config.String("GITHUB_REDIRECT_URI").pipe(
-        Config.withDefault("http://localhost:3001/auth/github/callback")
+      const redirectUri = yield* Config.URL("GITHUB_REDIRECT_URI").pipe(
+        Config.withDefault(
+          new URL("http://localhost:3001/auth/github/callback")
+        )
       )
 
-      const client = (yield* HttpClient.HttpClient).pipe(
+      const baseClient = yield* HttpClient.HttpClient
+
+      const oauthClient = baseClient.pipe(
+        HttpClient.mapRequest(
+          HttpClientRequest.prependUrl("https://github.com")
+        ),
+        HttpClient.mapRequest(HttpClientRequest.acceptJson),
+        HttpClient.filterStatusOk
+      )
+
+      const apiClient = baseClient.pipe(
+        HttpClient.mapRequest(
+          HttpClientRequest.prependUrl("https://api.github.com")
+        ),
         HttpClient.mapRequest(HttpClientRequest.acceptJson),
         HttpClient.filterStatusOk
       )
@@ -65,7 +80,7 @@ export class GitHub extends Context.Service<GitHub, {
         const url = new URL("https://github.com/login/oauth/authorize")
         url.search = new URLSearchParams({
           client_id: clientId,
-          redirect_uri: redirectUri,
+          redirect_uri: redirectUri.toString(),
           scope: "read:user",
           state,
           allow_signup: "true"
@@ -74,15 +89,15 @@ export class GitHub extends Context.Service<GitHub, {
       }
 
       const exchangeCode = (code: string) =>
-        HttpClientRequest.post("https://github.com/login/oauth/access_token")
+        HttpClientRequest.post("/login/oauth/access_token")
           .pipe(
             HttpClientRequest.bodyJsonUnsafe({
               client_id: clientId,
               client_secret: Redacted.value(clientSecret),
               code,
-              redirect_uri: redirectUri
+              redirect_uri: redirectUri.toString()
             }),
-            client.execute,
+            oauthClient.execute,
             Effect.flatMap(
               HttpClientResponse.schemaBodyJson(AccessTokenResponse)
             ),
@@ -103,11 +118,11 @@ export class GitHub extends Context.Service<GitHub, {
       const fetchProfile = Effect.fn("GitHub.fetchProfile")(
         function*(code: string) {
           const accessToken = yield* exchangeCode(code)
-          return yield* HttpClientRequest.get("https://api.github.com/user")
+          return yield* HttpClientRequest.get("/user")
             .pipe(
               HttpClientRequest.bearerToken(accessToken),
               HttpClientRequest.setHeader("x-github-api-version", "2022-11-28"),
-              client.execute,
+              apiClient.execute,
               Effect.flatMap(HttpClientResponse.schemaBodyJson(GitHubProfile)),
               Effect.mapError((cause) =>
                 new GitHubError({
