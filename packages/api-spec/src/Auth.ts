@@ -9,12 +9,18 @@ export class UserId extends ContextEffect.Mixin<UserId>("UserId")(
   declare readonly Type: typeof UserId.Type
 }
 
-export class User extends Schema.Class<User>("User")({
+export class User extends Schema.Class<User>("User")(Schema.Struct({
   id: UserId,
   login: Schema.String,
   name: Schema.NullOr(Schema.String),
   avatarUrl: Schema.URLFromString
-}) {}
+}).pipe(
+  Schema.annotate({
+    title: "Encoded User",
+    description: "User representation in JSON"
+  })
+) ){
+}
 
 // 32 random bytes or a SHA-256 digest, base64url encoded. Every secret gets its
 // own brand so that one cannot be passed where another is expected.

@@ -8,7 +8,7 @@ import {
   Unauthorized,
   UserId
 } from "@app/api-spec"
-import { Config, Effect, Layer, Option, Redacted, Schema } from "effect"
+import { Brand, Config, Effect, Layer, Option, Redacted, Schema } from "effect"
 import { HttpRouter, HttpServerResponse } from "effect/http"
 import { HttpApiBuilder, HttpApiScalar } from "effect/http-api"
 import { AuthRepository } from "./AuthRepository.ts"
@@ -16,10 +16,17 @@ import { GitHub } from "./GitHub.ts"
 import { OAuthFlows } from "./OAuthFlows.ts"
 import { TodoRepository } from "./TodoRepository.ts"
 
+type WebOrigin_ = Brand.Branded<URL, 'WebOrigin'>
+const WebOrigin_ = Brand.nominal<WebOrigin_>()
+const WebOriginSchema = Schema.fromBrand('WebOrigin', WebOrigin_)(
+  Schema.URLFromString
+)
+
 const WebOrigin = Config.schema(
-  Schema.brand("WebOrigin")(Schema.String),
+  WebOriginSchema,
   "WEB_ORIGIN"
-).pipe(Config.withDefault("http://localhost:3000"))
+).pipe(Config.withDefault(
+  WebOrigin_(new URL("http://localhost:3000"))))
 
 const SystemHandlers = HttpApiBuilder.group(
   Api,
@@ -164,11 +171,11 @@ const ApiRoutes = HttpApiBuilder.layer(Api, { openapiPath: "/openapi.json" })
     Layer.provide([SystemHandlers, TodosHandlers, AuthHandlers])
   )
 
-const DocsRoute = HttpApiScalar.layer(Api, { path: "/docs" })
+const DocsRoute = HttpApiScalar.layerCdn(Api, { path: "/docs" })
 
 const CorsMiddleware = Layer.unwrap(Effect.gen(function*() {
   const origin = yield* WebOrigin
-  return HttpRouter.cors({ allowedOrigins: [origin] })
+  return HttpRouter.cors({ allowedOrigins: [origin.toString()] })
 }))
 
 // Requires a `DrizzleService`, provided per runtime: SQLite on Node

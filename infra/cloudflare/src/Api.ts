@@ -1,3 +1,4 @@
+import * as Axiom from "@alchemy.run/axiom"
 import * as Cloudflare from "@alchemy.run/cloudflare"
 import * as SQL from "@alchemy.run/cloudflare/D1/SQL"
 import * as D1Database from "@app/server/D1Database"
@@ -5,6 +6,7 @@ import { AllRoutes } from "@app/server/Http"
 import * as Http from "alchemy/Http"
 import { Config, ConfigProvider, Effect, Layer } from "effect"
 import { HttpRouter } from "effect/http"
+import { Ingest, Logs, Traces } from "./Observability.ts"
 import { webOrigin } from "./WebUrl.ts"
 
 // Paths are relative to `infra/cloudflare`, where `alchemy deploy` runs.
@@ -46,5 +48,11 @@ export default Cloudflare.Worker(
         Effect.orDie
       ))
     }
-  }).pipe(Effect.provide(Cloudflare.D1.QueryDatabaseBinding))
+  }).pipe(
+    Effect.provide(Layer.mergeAll(
+      Cloudflare.D1.QueryDatabaseBinding,
+      // Exports the request spans and `Effect.log` records to Axiom.
+      Axiom.Telemetry({ token: Ingest, traces: Traces, logs: Logs })
+    ))
+  )
 )

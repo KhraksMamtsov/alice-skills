@@ -6,7 +6,7 @@ pnpm monorepo on TypeScript and Effect v4.
 - `apps/web` - Nuxt client
 - `packages/api-spec` - `HttpApi` definition shared by server and client
 - `packages/ui` - shared Vue components
-- `infra/cloudflare` - [alchemy](https://alchemy.run) stack deploying `apps/server` to a Cloudflare Worker with a D1 database and `apps/web` to a Nuxt Worker that gets the API URL from the stack (stack in `src/Stack.ts`)
+- `infra/cloudflare` - [alchemy](https://alchemy.run) stack deploying `apps/server` to a Cloudflare Worker with a D1 database and `apps/web` to a Nuxt Worker that gets the API URL from the stack; the Api exports traces and logs to Axiom (`src/Observability.ts`) (stack in `src/Stack.ts`)
 - `packages/effect` - additions to Effect, such as ports of unmerged upstream PRs; each module mirrors the `effect` module it extends (`Context.ts` adds to `effect/Context`)
 
 ## Commands
