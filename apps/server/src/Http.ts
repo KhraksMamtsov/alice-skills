@@ -12,7 +12,6 @@ import { Config, Effect, Layer, Option, Redacted, Schema } from "effect"
 import { HttpRouter, HttpServerResponse } from "effect/http"
 import { HttpApiBuilder, HttpApiScalar } from "effect/http-api"
 import { AuthRepository } from "./AuthRepository.ts"
-import { DrizzleService } from "./Database.ts"
 import { GitHub } from "./GitHub.ts"
 import { OAuthFlows } from "./OAuthFlows.ts"
 import { TodoRepository } from "./TodoRepository.ts"
@@ -45,7 +44,8 @@ export const TodosHandlersNoDeps = HttpApiBuilder.group(
     return handlers.handleAll({
       list: () => withUserId(todos.list({})),
       getById: ({ params }) => withUserId(todos.getById({ id: params.id })),
-      create: ({ payload }) => withUserId(todos.create({ title: payload.title })),
+      create: ({ payload }) =>
+        withUserId(todos.create({ title: payload.title })),
       delete: ({ params }) => withUserId(todos.delete({ id: params.id }))
     })
   })
@@ -150,15 +150,13 @@ export const AuthHandlersNoDeps = HttpApiBuilder.group(
 )
 
 const AuthHandlers = AuthHandlersNoDeps.pipe(
-  Layer.provide([GitHub.layer, OAuthFlows.layer, AuthorizationLayer]),
-  Layer.provide(AuthRepository.layerDrizzle),
-  Layer.provide(DrizzleService.layer)
+  Layer.provide([GitHub.layer, OAuthFlows.layerDrizzle, AuthorizationLayer]),
+  Layer.provide(AuthRepository.layerDrizzle)
 )
 
 const TodosHandlers = TodosHandlersNoDeps.pipe(
   Layer.provide([TodoRepository.layerDrizzle, AuthorizationLayer]),
-  Layer.provide(AuthRepository.layerDrizzle),
-  Layer.provide(DrizzleService.layer)
+  Layer.provide(AuthRepository.layerDrizzle)
 )
 
 const ApiRoutes = HttpApiBuilder.layer(Api, { openapiPath: "/openapi.json" })
@@ -173,4 +171,6 @@ const CorsMiddleware = Layer.unwrap(Effect.gen(function*() {
   return HttpRouter.cors({ allowedOrigins: [origin] })
 }))
 
+// Requires a `DrizzleService`, provided per runtime: SQLite on Node
+// (`main.ts`), D1 on Cloudflare (`infra/cloudflare`).
 export const AllRoutes = Layer.mergeAll(ApiRoutes, DocsRoute, CorsMiddleware)

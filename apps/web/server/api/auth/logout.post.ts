@@ -6,6 +6,7 @@ export default defineEventHandler(async (event) => {
   const token = getSessionToken(event)
   if (Option.isSome(token)) {
     await backend(
+      event,
       (client) =>
         client.auth.logout().pipe(
           Effect.catchTag("Unauthorized", () => Effect.void)

@@ -7,5 +7,5 @@ export default defineEventHandler((event) => {
     return []
   }
 
-  return backend((client) => client.todos.list(), token.value)
+  return backend(event, (client) => client.todos.list(), token.value)
 })

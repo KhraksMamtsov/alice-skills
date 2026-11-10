@@ -10,6 +10,7 @@ export default tseslint.config(
       "**/dist/**",
       "**/.nuxt/**",
       "**/.output/**",
+      "**/.alchemy/**",
       "**/coverage/**"
     ]
   },

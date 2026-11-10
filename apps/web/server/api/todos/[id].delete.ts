@@ -23,6 +23,7 @@ export default defineEventHandler(async (event) => {
   }
 
   const deleted = await backend(
+    event,
     (client) =>
       client.todos.delete({ params: { id: id.value } }).pipe(
         Effect.as(true),

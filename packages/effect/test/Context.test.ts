@@ -139,7 +139,6 @@ describe("Context.Mixin", () => {
   })
 })
 
-
 describe("Context.Mixin with a schema", () => {
   const UserIdSchema = Schema.Int.pipe(Schema.brand("UserId"))
 

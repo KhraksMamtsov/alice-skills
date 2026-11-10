@@ -52,14 +52,21 @@ export class GitHub extends Context.Service<GitHub, {
     Effect.gen(function*() {
       const clientId = yield* Config.String("GITHUB_CLIENT_ID")
       const clientSecret = yield* Config.Redacted("GITHUB_CLIENT_SECRET")
-      const redirectUri = yield* Config.URL("GITHUB_REDIRECT_URI").pipe(
-        Config.withDefault(
-          new URL("http://localhost:3001/auth/github/callback")
-        )
+      // On Cloudflare the layer is also built during `alchemy plan`/`deploy`,
+      // before the Worker's URL exists; the deployed Worker gets it from the
+      // `API_URL` binding.
+      const apiUrl = yield* Config.URL("API_URL").pipe(
+        Config.withDefault(new URL("http://localhost:3001"))
       )
+      const redirectUri = new URL("/auth/github/callback", apiUrl)
 
       const baseClient = (yield* HttpClient.HttpClient).pipe(
         HttpClient.mapRequest(HttpClientRequest.acceptJson),
+        // GitHub rejects requests without a User-Agent; workerd's fetch sends
+        // none, unlike Node's.
+        HttpClient.mapRequest(
+          HttpClientRequest.setHeader("user-agent", "todos-app")
+        ),
         HttpClient.filterStatusOk
       )
 
@@ -130,7 +137,11 @@ export class GitHub extends Context.Service<GitHub, {
                 })
               )
             )
-        }
+        },
+        Effect.tapErrorTag("GitHubError", (error) =>
+          Effect.logError("GitHub login failed", error, { 
+            cause: error.cause, asd: JSON.stringify(error.cause) })
+        )
       )
 
       return GitHub.of({ authorizeUrl, fetchProfile })

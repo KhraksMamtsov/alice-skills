@@ -2,10 +2,11 @@
 
 pnpm monorepo on TypeScript and Effect v4.
 
-- `apps/server` - Node HTTP server implementing the API spec
+- `apps/server` - HTTP server implementing the API spec; runs on Node with SQLite, or on a Cloudflare Worker with D1
 - `apps/web` - Nuxt client
 - `packages/api-spec` - `HttpApi` definition shared by server and client
 - `packages/ui` - shared Vue components
+- `infra/cloudflare` - [alchemy](https://alchemy.run) stack deploying `apps/server` to a Cloudflare Worker with a D1 database and `apps/web` to a Nuxt Worker that gets the API URL from the stack (stack in `src/Stack.ts`)
 - `packages/effect` - additions to Effect, such as ports of unmerged upstream PRs; each module mirrors the `effect` module it extends (`Context.ts` adds to `effect/Context`)
 
 ## Commands
@@ -15,8 +16,9 @@ pnpm monorepo on TypeScript and Effect v4.
 - `pnpm lint` - run ESLint
 - `pnpm typecheck` - run tsc / vue-tsc with Effect diagnostics
 - `pnpm build` - build the apps with Vite
-- `pnpm db:generate` - generate a Drizzle migration in `apps/server/drizzle` from the table schemas; the server applies pending migrations on startup
+- `pnpm db:generate` - generate a Drizzle migration in `apps/server/drizzle` from the table schemas; the Node server applies pending migrations on startup, `pnpm infra:deploy` applies them to D1
 - `pnpm db:studio` - open Drizzle Studio on the server database
+- `pnpm infra:plan` / `pnpm infra:deploy` / `pnpm infra:destroy` - preview, deploy or remove the Cloudflare stack; reads `infra/cloudflare/.env` (see `.env.example`), `--stage` defaults to `live_$USER`
 - `pnpm effect:update` - pull the latest Effect sources into `repos/effect`
 
 ## Conventions
@@ -25,6 +27,7 @@ pnpm monorepo on TypeScript and Effect v4.
 - Workspace packages export TypeScript sources and are bundled by the apps.
 - In `packages/api-spec` and `apps/web` import from `effect/http-api/<Module>`, not the `effect/http-api` barrel: it pulls in Swagger UI, which breaks the Nitro build.
 - Use plain `Schema.Struct` for API responses: Nuxt has to serialize them from server to client.
+- Server code reached from `apps/server/src/Http.ts` must run on both Node and workerd: keep Node-only modules (`node:sqlite`, `node:http`, filesystem) in `main.ts` and `SqliteDatabase.ts`.
 - Stay on TypeScript 6.0: `@effect/language-service` and `typescript-eslint` do not support TS 7.
 
 ## Vendored Repositories

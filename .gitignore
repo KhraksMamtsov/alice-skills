@@ -1,6 +1,7 @@
 node_modules
 dist
 .nuxt
+.alchemy
 .output
 .data
 *.db*

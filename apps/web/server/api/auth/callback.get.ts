@@ -12,12 +12,11 @@ export default defineEventHandler(async (event) => {
   }
   deleteCookie(event, VERIFIER_COOKIE, verifierCookie)
 
-  const session = await backend((client) =>
+  const session = await backend(event, (client) =>
     decodeHandoff(handoff).pipe(
       Effect.flatMap((payload) => client.auth.exchange({ payload })),
       Effect.option
-    )
-  )
+    ))
   if (Option.isNone(session)) {
     return sendRedirect(event, "/?authError=session")
   }

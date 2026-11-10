@@ -13,10 +13,10 @@ import { Effect, Layer } from "effect"
 import { HttpClientRequest, HttpServer } from "effect/http"
 import { HttpApiMiddleware, HttpApiTest } from "effect/http-api"
 import { AuthRepository } from "../src/AuthRepository.ts"
-import { DrizzleService } from "../src/Database.ts"
 import { GitHub, GitHubError, GitHubProfile } from "../src/GitHub.ts"
 import { AuthHandlersNoDeps, AuthorizationLayer } from "../src/Http.ts"
 import { challengeOf, OAuthFlows, randomSecret } from "../src/OAuthFlows.ts"
+import * as SqliteDatabase from "../src/SqliteDatabase.ts"
 
 const GitHubTest = Layer.succeed(
   GitHub,
@@ -37,10 +37,10 @@ const GitHubTest = Layer.succeed(
 )
 
 const TestLayer = AuthHandlersNoDeps.pipe(
-  Layer.provide([GitHubTest, OAuthFlows.layer]),
+  Layer.provide([GitHubTest, OAuthFlows.layerDrizzle]),
   Layer.provideMerge(AuthorizationLayer),
   Layer.provide(AuthRepository.layerDrizzle),
-  Layer.provide(DrizzleService.layerNoDeps),
+  Layer.provide(SqliteDatabase.layerNoDeps),
   Layer.provide(SqliteClient.layer({ filename: ":memory:" })),
   Layer.merge(HttpServer.layerServices)
 )

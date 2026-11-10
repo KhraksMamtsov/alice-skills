@@ -1,16 +1,21 @@
 packages:
   - apps/*
   - packages/*
+  - infra/*
 
 catalog:
+  '@alchemy.run/cloudflare': 2.0.0-beta.85
+  '@alchemy.run/frontend-frameworks': 2.0.0-beta.85
   '@effect/language-service': ^0.87.5
   '@effect/platform-node': ^4.1.2
+  '@effect/sql-d1': ^4.1.2
   '@effect/sql-sqlite-node': ^4.1.2
   '@effect/vitest': ^4.1.2
   '@eslint/js': ^10.0.1
   '@types/node': ^24.0.0
   '@vitejs/plugin-vue': ^6.0.10
   '@vue/test-utils': ^2.5.1
+  alchemy: 2.0.0-beta.85
   dprint: ^0.64.3
   drizzle-kit: 1.0.0-rc.5
   drizzle-orm: 1.0.0-rc.5

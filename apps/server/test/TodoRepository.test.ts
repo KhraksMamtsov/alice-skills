@@ -5,15 +5,15 @@ import { Effect, Layer, Schema } from "effect"
 import { DrizzleService } from "../src/Database.ts"
 import { TodoFromRow } from "../src/db-schema/TodoRow.ts"
 import { users } from "../src/db-schema/UserRow.ts"
+import * as SqliteDatabase from "../src/SqliteDatabase.ts"
 import { TodoRepository } from "../src/TodoRepository.ts"
 
 const TestLayer = TodoRepository.layerDrizzle.pipe(
-  Layer.provideMerge(DrizzleService.layerNoDeps),
+  Layer.provideMerge(SqliteDatabase.layerNoDeps),
   Layer.provide(SqliteClient.layer({ filename: ":memory:" }))
 )
 
-const asUser = (userId: UserId["Type"]) =>
-  Effect.provideService(UserId, userId)
+const asUser = (userId: UserId["Type"]) => Effect.provideService(UserId, userId)
 
 const insertUser = Effect.fn(function*(githubId: number, login: string) {
   const drizzle = yield* DrizzleService

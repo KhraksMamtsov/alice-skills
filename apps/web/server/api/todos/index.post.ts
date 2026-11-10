@@ -11,6 +11,7 @@ export default defineEventHandler(async (event) => {
 
   const { title } = await readBody<{ title: string }>(event)
   return backend(
+    event,
     (client) => client.todos.create({ payload: { title } }),
     token.value
   )

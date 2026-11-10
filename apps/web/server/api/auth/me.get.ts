@@ -7,6 +7,7 @@ export default defineEventHandler(async (event) => {
   }
 
   const user = await backend(
+    event,
     (client) =>
       client.auth.me().pipe(
         Effect.map(Option.some),

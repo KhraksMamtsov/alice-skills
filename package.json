@@ -19,6 +19,9 @@
     "typecheck": "pnpm -r typecheck",
     "db:generate": "pnpm --filter @app/server db:generate",
     "db:studio": "pnpm --filter @app/server db:studio",
+    "infra:plan": "pnpm --filter @app/infra-cloudflare run plan",
+    "infra:deploy": "pnpm --filter @app/infra-cloudflare run deploy",
+    "infra:destroy": "pnpm --filter @app/infra-cloudflare run destroy",
     "effect:update": "git subtree pull --prefix=repos/effect https://github.com/Effect-TS/effect.git main --squash"
   },
   "devDependencies": {
