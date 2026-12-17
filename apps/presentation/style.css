@@ -1,0 +1,325 @@
+/* effect.website: zinc on near-black, thin grid, mono eyebrows, emerald brand */
+:root {
+  --effect-bg: #09090b;
+  --effect-card: #18181b;
+  --effect-border: #27272a;
+  --effect-grid: rgb(63 63 70 / 0.45);
+  --effect-fg: #fafafa;
+  --effect-muted: #a1a1aa;
+  --effect-subtle: #71717a;
+  --effect-brand: oklch(69.6% 0.17 162.48);
+  --slidev-theme-primary: var(--effect-brand);
+}
+
+.slidev-layout {
+  background: var(--effect-bg);
+  color: var(--effect-muted);
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  padding: 3.5rem 4.5rem;
+}
+
+.slidev-layout h1 {
+  color: var(--effect-fg);
+  font-weight: 700;
+  font-size: 2.6rem;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  margin-bottom: 1.75rem;
+}
+
+.slidev-layout h1 + p {
+  margin-top: -0.75rem;
+  font-size: 1.15rem;
+  opacity: 1;
+  color: var(--effect-muted);
+}
+
+.slidev-layout .eyebrow {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.8rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--effect-muted);
+  margin-bottom: 0.75rem;
+}
+
+.slidev-layout .eyebrow::before {
+  content: "// ";
+  color: var(--effect-subtle);
+}
+
+.slidev-layout strong {
+  color: var(--effect-fg);
+  font-weight: 600;
+}
+
+.slidev-layout ul {
+  padding: 0;
+}
+
+.slidev-layout ul li {
+  list-style: none;
+  margin: 0;
+  padding: 0.4rem 0 0.4rem 1.75rem;
+  position: relative;
+  line-height: 1.5;
+  font-size: 1.1rem;
+}
+
+.slidev-layout ul li::before {
+  content: "→";
+  position: absolute;
+  left: 0;
+  color: var(--effect-brand);
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+}
+
+.slidev-layout :not(pre) > code {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.9em;
+  color: #e4e4e7;
+  background: var(--effect-card);
+  border: 1px solid var(--effect-border);
+  border-radius: 4px;
+  padding: 0.05em 0.35em;
+}
+
+.slidev-layout h1 code {
+  background: none;
+  border: none;
+  padding: 0;
+  color: inherit;
+  font-size: 0.92em;
+}
+
+/* Title slide: centered hero like the effect.website landing */
+.slidev-layout.cover {
+  background-color: var(--effect-bg) !important;
+  background-image:
+    radial-gradient(ellipse 60% 40% at 70% 0%, rgb(255 255 255 / 0.06), transparent 70%),
+    linear-gradient(to right, var(--effect-grid) 1.5px, transparent 1.5px),
+    linear-gradient(to bottom, var(--effect-grid) 1.5px, transparent 1.5px) !important;
+  background-size: 100% 100%, 160px 160px, 160px 160px !important;
+  background-position: 0 0, -1px -1px, -1px -1px !important;
+  background-repeat: no-repeat, repeat, repeat !important;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+
+.slidev-layout.cover h1 {
+  font-size: 3.6rem;
+  background: linear-gradient(255deg, #71717a 0%, #71717a 25%, #fafafa 55%, #fafafa 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.slidev-layout.cover .install {
+  margin-top: 2rem;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.95rem;
+  color: var(--effect-fg);
+  border: 1px solid var(--effect-border);
+  border-radius: 6px;
+  background: var(--effect-card);
+  padding: 0.75rem 1.5rem;
+  display: inline-block;
+}
+
+.slidev-layout.cover .install:first-child,
+.slidev-layout.cover > div:has(> .install) {
+  width: auto;
+}
+
+.slidev-layout.cover .install span {
+  color: var(--effect-subtle);
+  margin-right: 0.75rem;
+}
+
+.slidev-layout .punchline {
+  margin-top: 2rem;
+  font-size: 1.4rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--effect-fg);
+}
+
+.slidev-layout .punchline code {
+  color: var(--effect-brand);
+}
+
+/* Code blocks: large enough to read from the back of the room */
+.slidev-layout {
+  --slidev-code-font-size: 0.9rem;
+  --slidev-code-line-height: 1.5;
+  --slidev-code-padding: 0.75rem 1.25rem;
+  --slidev-code-radius: 6px;
+}
+
+.slidev-layout .slidev-code-wrapper {
+  margin: 0.75rem 0;
+}
+
+.slidev-layout .slidev-code {
+  background: var(--effect-card) !important;
+  border: 1px solid var(--effect-border);
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+}
+
+.slidev-layout code {
+  font-variant-ligatures: none;
+}
+
+.slidev-layout .formula {
+  margin: -0.5rem 0 1rem;
+  font-size: 1.5rem;
+}
+
+.slidev-layout .formula code {
+  color: var(--effect-brand);
+}
+
+/* Hand-highlighted code blocks (`.manual-code`), so single tokens can be animated */
+.slidev-layout .try-catch {
+  --slidev-code-font-size: 2rem;
+  --slidev-code-line-height: 1.7;
+  font-size: 2rem;
+  line-height: 1.7;
+  padding: 1.5rem 2rem;
+  border-radius: 6px;
+  color: #dbd7caee;
+}
+
+.slidev-layout .try-catch code {
+  font-size: 2rem;
+  line-height: 1.7;
+}
+
+.manual-code .kw { color: #4d9375; }
+.manual-code .st { color: #cb7676; }
+.manual-code .ty { color: #5da994; }
+.manual-code .fn { color: #80a665; }
+.manual-code .var { color: #bd976a; }
+.manual-code .str { color: #c98a7d; }
+.manual-code .p { color: #666666; }
+.manual-code .cm { color: #758575dd; }
+
+/* A token that panics: shakes, grows and shrinks, changes color */
+.slidev-layout .shake {
+  display: inline-block;
+  font-weight: 700;
+  animation: unknown-panic 1.6s ease-in-out infinite;
+}
+
+@keyframes unknown-panic {
+  0%, 100% { transform: rotate(0) scale(1); color: #f87171; }
+  10% { transform: translate(-2px, 1px) rotate(-6deg) scale(1.15); }
+  20% { transform: translate(3px, -2px) rotate(5deg) scale(0.9); color: #facc15; }
+  30% { transform: translate(-3px, 2px) rotate(-8deg) scale(1.3); }
+  40% { transform: translate(2px, -1px) rotate(7deg) scale(1); color: #a78bfa; }
+  50% { transform: translate(-1px, 2px) rotate(-4deg) scale(1.4); }
+  60% { transform: translate(3px, 0) rotate(9deg) scale(0.85); color: #38bdf8; }
+  70% { transform: translate(-2px, -2px) rotate(-6deg) scale(1.2); }
+  80% { transform: translate(1px, 1px) rotate(3deg) scale(1.05); color: #fb923c; }
+  90% { transform: translate(-1px, 0) rotate(-2deg) scale(1.1); }
+}
+
+/* zod vs Schema infographic */
+.slidev-layout .zod-vs-schema {
+  width: 100%;
+  max-width: 560px;
+  margin: -0.5rem 0 0.5rem;
+}
+
+.zod-vs-schema .area {
+  fill: #18181b;
+  stroke: #3f3f46;
+  stroke-width: 1.5;
+}
+
+.zod-vs-schema text {
+  text-anchor: middle;
+  font-variant-ligatures: none;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+}
+
+.zod-vs-schema .title {
+  fill: #a1a1aa;
+  font-size: 14px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.zod-vs-schema .letter {
+  fill: #fafafa;
+  font-family: Inter, ui-sans-serif, sans-serif;
+  font-size: 26px;
+  font-weight: 700;
+}
+
+.zod-vs-schema .letter.small {
+  font-size: 18px;
+}
+
+.zod-vs-schema .note {
+  fill: #a1a1aa;
+  font-size: 12px;
+}
+
+.zod-vs-schema .caption {
+  fill: #e4e4e7;
+  font-size: 15px;
+}
+
+.zod-vs-schema .caption.brand {
+  fill: #10b981;
+}
+
+/* HttpApi flow: schemas -> endpoint -> group -> api */
+.slidev-layout .http-api-flow {
+  width: 100%;
+  max-width: 720px;
+  margin: 0 0 0.75rem;
+}
+
+.http-api-flow .box {
+  fill: #18181b;
+  stroke: #3f3f46;
+  stroke-width: 1.5;
+}
+
+.http-api-flow .box.stack {
+  fill: none;
+  stroke-dasharray: 4 4;
+}
+
+.http-api-flow .box.brand {
+  stroke: #10b981;
+}
+
+.http-api-flow text {
+  text-anchor: middle;
+  font-variant-ligatures: none;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+}
+
+.http-api-flow .label {
+  fill: #fafafa;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.http-api-flow .note {
+  fill: #a1a1aa;
+  font-size: 12px;
+}
+
+.http-api-flow .title {
+  fill: #a1a1aa;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}

@@ -1,0 +1,28 @@
+{
+  "name": "@app/alice-ping",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./Http": "./src/Http.ts"
+  },
+  "scripts": {
+    "dev": "node --env-file-if-exists=.env --watch src/main.ts",
+    "build": "vite build",
+    "start": "node --env-file-if-exists=.env dist/main.js",
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "@app/alice-shared": "workspace:*",
+    "@effect/ai-openai-compat": "catalog:",
+    "@effect/platform-node": "catalog:",
+    "effect": "catalog:"
+  },
+  "devDependencies": {
+    "@effect/vitest": "catalog:",
+    "@types/node": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:"
+  }
+}

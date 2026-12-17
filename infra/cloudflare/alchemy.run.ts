@@ -2,8 +2,9 @@ import * as Axiom from "@alchemy.run/axiom"
 import * as Cloudflare from "@alchemy.run/cloudflare"
 import * as Alchemy from "alchemy"
 import { Effect, Layer } from "effect"
-import Api from "./Api.ts"
-import Web from "./Web.ts"
+import AlicePing from "./src/AlicePing.ts"
+import Api from "./src/Api.ts"
+import Web from "./src/Web.ts"
 
 export default Alchemy.Stack(
   "Todos",
@@ -17,6 +18,11 @@ export default Alchemy.Stack(
   Effect.gen(function*() {
     const api = yield* Api
     const web = yield* Web
-    return { apiUrl: api.url, webUrl: web.url }
+    const alicePing = yield* AlicePing
+    return {
+      apiUrl: api.url,
+      webUrl: web.url,
+      alicePingUrl: alicePing.url
+    }
   })
 )

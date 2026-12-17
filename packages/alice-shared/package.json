@@ -1,0 +1,19 @@
+{
+  "name": "@app/alice-shared",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./AliceRequest": "./src/AliceRequest.ts",
+    "./AliceResponse": "./src/AliceResponse.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "effect": "catalog:"
+  },
+  "devDependencies": {
+    "typescript": "catalog:"
+  }
+}

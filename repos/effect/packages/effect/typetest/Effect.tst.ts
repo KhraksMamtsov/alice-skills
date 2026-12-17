@@ -402,6 +402,58 @@ describe("Effect.catchReasons", () => {
     expect(result).type.toBe<Effect.Effect<string | number, AiError | OtherError>>()
   })
 
+  it("removes the parent error when all reasons are handled", () => {
+    const result = pipe(
+      aiEffect,
+      Effect.catchReasons("AiError", {
+        RateLimitError: () => Effect.succeed(42),
+        QuotaExceededError: () => Effect.fail(new OtherError({ message: "" })),
+        UnknownAiModelError: () => Effect.succeed(true)
+      })
+    )
+    expect(result).type.toBe<Effect.Effect<string | number | boolean, OtherError>>()
+  })
+
+  it("removes only the handled parent error when all reasons are handled", () => {
+    const result = pipe(
+      mixedEffect,
+      Effect.catchReasons("AiError", {
+        RateLimitError: () => Effect.succeed(""),
+        QuotaExceededError: () => Effect.succeed(""),
+        UnknownAiModelError: () => Effect.succeed("")
+      })
+    )
+    expect(result).type.toBe<Effect.Effect<string, OtherError>>()
+  })
+
+  it("removes the parent error when all reasons are handled in data-first usage", () => {
+    const result = Effect.catchReasons(aiEffect, "AiError", {
+      RateLimitError: () => Effect.succeed(""),
+      QuotaExceededError: () => Effect.succeed(""),
+      UnknownAiModelError: () => Effect.succeed("")
+    })
+    expect(result).type.toBe<Effect.Effect<string>>()
+  })
+
+  it("behaves like unwrapReason with empty cases and identity orElse", () => {
+    const result = pipe(aiEffect, Effect.catchReasons("AiError", {}, (reason) => reason))
+    const unwrapped = pipe(aiEffect, Effect.unwrapReason("AiError"))
+    expect(result).type.toBe<typeof unwrapped>()
+    expect(result).type.toBe<Effect.Effect<string, RateLimitError | QuotaExceededError | UnknownAiModelError>>()
+  })
+
+  it("behaves like unwrapReason with empty cases and identity orElse when other errors are present", () => {
+    const result = pipe(mixedEffect, Effect.catchReasons("AiError", {}, (reason) => reason))
+    expect(result).type.toBe<
+      Effect.Effect<string, RateLimitError | QuotaExceededError | UnknownAiModelError | OtherError>
+    >()
+  })
+
+  it("behaves like unwrapReason with empty cases and identity orElse in data-first usage", () => {
+    const result = Effect.catchReasons(aiEffect, "AiError", {}, (reason) => reason)
+    expect(result).type.toBe<Effect.Effect<string, RateLimitError | QuotaExceededError | UnknownAiModelError>>()
+  })
+
   it("allows partial handlers", () => {
     const result = pipe(
       aiEffect,

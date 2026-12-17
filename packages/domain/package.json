@@ -1,0 +1,24 @@
+{
+  "name": "@app/domain",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./Fallback": "./src/Fallback.ts",
+    "./ControlWord": "./src/ControlWord.ts",
+    "./Question": "./src/Question.ts",
+    "./QuestionIndex": "./src/QuestionIndex.ts",
+    "./Questionnaire": "./src/Questionnaire.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "effect": "catalog:"
+  },
+  "devDependencies": {
+    "@effect/vitest": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

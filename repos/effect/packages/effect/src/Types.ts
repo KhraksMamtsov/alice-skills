@@ -1171,7 +1171,7 @@ export type NarrowReason<E, K extends string> = E extends { readonly reason: inf
  * @since 4.0.0
  */
 export type OmitReason<E, K extends string> = E extends { readonly reason: infer R }
-  ? R extends { readonly _tag: infer T } ? K extends T ? never : E & { readonly reason: R }
+  ? R extends { readonly _tag: infer T } ? T extends K ? never : E & { readonly reason: R }
   : never
   : never
 

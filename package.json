@@ -22,6 +22,9 @@
     "infra:plan": "pnpm --filter @app/infra-cloudflare run plan",
     "infra:deploy": "pnpm --filter @app/infra-cloudflare run deploy",
     "infra:destroy": "pnpm --filter @app/infra-cloudflare run destroy",
+    "replicant:plan": "pnpm --filter @app/infra-replicant-test-cloudflare run plan",
+    "replicant:deploy": "pnpm --filter @app/infra-replicant-test-cloudflare run deploy",
+    "replicant:destroy": "pnpm --filter @app/infra-replicant-test-cloudflare run destroy",
     "effect:update": "git subtree pull --prefix=repos/effect https://github.com/Effect-TS/effect.git main --squash"
   },
   "devDependencies": {

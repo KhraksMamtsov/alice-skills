@@ -4,16 +4,17 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "deploy": "alchemy deploy src/Stack.ts",
-    "destroy": "alchemy destroy src/Stack.ts",
-    "plan": "alchemy plan src/Stack.ts",
+    "deploy": "alchemy deploy",
+    "destroy": "alchemy destroy",
+    "plan": "alchemy plan",
     "typecheck": "tsc",
-    "logs": "alchemy logs --config src/Stack.ts"
+    "logs": "alchemy logs"
   },
   "dependencies": {
     "@alchemy.run/axiom": "catalog:",
     "@alchemy.run/cloudflare": "catalog:",
     "@alchemy.run/frontend-frameworks": "catalog:",
+    "@app/alice-ping": "workspace:*",
     "@app/server": "workspace:*",
     "@effect/platform-node": "catalog:",
     "alchemy": "catalog:",
